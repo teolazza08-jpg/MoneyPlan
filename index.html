@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111214">
+  <title>MoneyPlan</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark">M</span>
+      <div>
+        <p class="eyebrow">Personal finance</p>
+        <h1>MoneyPlan</h1>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="resetMonthBtn" class="button button-ghost" type="button">Reset month</button>
+      <button id="clearAllBtn" class="button button-danger" type="button">Clear all</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="hero-panel" aria-label="Monthly overview">
+      <div class="balance-block">
+        <p class="section-kicker">Monthly overview</p>
+        <span>Available balance</span>
+        <strong id="summaryAvailable">€0.00</strong>
+      </div>
+
+      <form id="initialBalanceForm" class="initial-form">
+        <label>
+          Initial balance
+          <input id="initialBalanceInput" type="number" min="0" step="0.01" placeholder="E.g. 1200">
+        </label>
+        <button class="button" type="submit">Save</button>
+        <p id="initialBalanceError" class="error-message" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="summary-strip" aria-label="Main values">
+      <article class="mini-summary">
+        <span>Initial balance</span>
+        <strong id="summaryInitial">€0.00</strong>
+      </article>
+      <article class="mini-summary positive">
+        <span>Income</span>
+        <strong id="summaryIncome">€0.00</strong>
+      </article>
+      <article class="mini-summary negative">
+        <span>Fixed expenses</span>
+        <strong id="summaryFixed">€0.00</strong>
+      </article>
+      <article class="mini-summary negative">
+        <span>General expenses</span>
+        <strong id="summaryExpenses">€0.00</strong>
+      </article>
+      <article class="mini-summary">
+        <span>Invested</span>
+        <strong id="summaryInvested">€0.00</strong>
+      </article>
+      <article class="mini-summary">
+        <span>Current value</span>
+        <strong id="summaryInvestmentValue">€0.00</strong>
+      </article>
+      <article class="mini-summary">
+        <span>Savings</span>
+        <strong id="summarySavings">€0.00</strong>
+      </article>
+    </section>
+
+    <section class="section-heading">
+      <p class="section-kicker">Details</p>
+      <h2>Manage sections</h2>
+    </section>
+
+    <section class="module-grid" aria-label="MoneyPlan sections">
+      <button class="module-card positive-card" type="button" data-modal-target="incomeModal">
+        <span class="module-indicator"></span>
+        <span class="module-title">Income</span>
+        <strong id="incomeCardTotal">€0.00</strong>
+        <small id="incomeCardCount">0 items</small>
+        <p>Salary, work, gifts, sales, and other incoming money.</p>
+      </button>
+
+      <button class="module-card danger-card" type="button" data-modal-target="fixedExpenseModal">
+        <span class="module-indicator"></span>
+        <span class="module-title">Fixed expenses</span>
+        <strong id="fixedExpenseCardTotal">€0.00</strong>
+        <small id="fixedExpenseCardCount">0 items</small>
+        <p>Recurring costs such as subscriptions, phone, and transport.</p>
+      </button>
+
+      <button class="module-card danger-card" type="button" data-modal-target="genericExpenseModal">
+        <span class="module-indicator"></span>
+        <span class="module-title">General expenses</span>
+        <strong id="genericExpenseCardTotal">€0.00</strong>
+        <small id="genericExpenseCardCount">0 items</small>
+        <p>Occasional spending for groceries, shopping, leisure, and more.</p>
+      </button>
+
+      <button class="module-card neutral-card" type="button" data-modal-target="investmentModal">
+        <span class="module-indicator"></span>
+        <span class="module-title">Investments</span>
+        <strong id="investmentCardTotal">€0.00</strong>
+        <small id="investmentCardCount">0 items</small>
+        <p>Monthly invested amount, current value, and performance.</p>
+      </button>
+
+      <button class="module-card neutral-card" type="button" data-modal-target="savingModal">
+        <span class="module-indicator"></span>
+        <span class="module-title">Savings</span>
+        <strong id="savingCardTotal">€0.00</strong>
+        <small id="savingCardCount">0 items</small>
+        <p>Money set aside for goals, plans, and future projects.</p>
+      </button>
+
+      <button class="module-card neutral-card wide-card" type="button" data-modal-target="monthlyOverviewModal">
+        <span class="module-indicator"></span>
+        <span class="module-title">Monthly overview</span>
+        <strong id="monthlyOverviewCardTotal">€0.00</strong>
+        <small id="monthlyOverviewCardCount">0 saved months</small>
+        <p>Monthly history and total wealth trend over time.</p>
+      </button>
+    </section>
+  </main>
+
+  <div id="incomeModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-modal-close></div>
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="incomeTitle">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">Section</p>
+          <h2 id="incomeTitle">Income</h2>
+        </div>
+        <button class="icon-button" type="button" data-modal-close aria-label="Close">×</button>
+      </div>
+      <strong id="incomeTotal" class="section-total">€0.00</strong>
+      <form id="incomeForm" class="form-grid transaction-form">
+        <label>Name <input name="name" type="text" placeholder="E.g. Salary"></label>
+        <label>Amount <input name="amount" type="number" min="0" step="0.01" placeholder="E.g. 1500"></label>
+        <label>Category
+          <select name="category">
+            <option value="salary">Salary</option>
+            <option value="work">Work</option>
+            <option value="gift">Gift</option>
+            <option value="sale">Sale</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label>Date <input name="date" type="date"></label>
+        <button class="button" type="submit">Add income</button>
+        <p id="incomeError" class="error-message" aria-live="polite"></p>
+      </form>
+      <div id="incomeList" class="table-wrap"></div>
+    </section>
+  </div>
+
+  <div id="fixedExpenseModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-modal-close></div>
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="fixedExpenseTitle">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">Section</p>
+          <h2 id="fixedExpenseTitle">Monthly fixed expenses</h2>
+        </div>
+        <button class="icon-button" type="button" data-modal-close aria-label="Close">×</button>
+      </div>
+      <strong id="fixedExpenseTotal" class="section-total">€0.00</strong>
+      <form id="fixedExpenseForm" class="form-grid transaction-form">
+        <label>Name <input name="name" type="text" placeholder="E.g. Gym"></label>
+        <label>Amount <input name="amount" type="number" min="0" step="0.01" placeholder="E.g. 35"></label>
+        <label>Category <input name="category" type="text" placeholder="E.g. Subscription"></label>
+        <label>Payment date <input name="date" type="date"></label>
+        <button class="button" type="submit">Add fixed expense</button>
+        <p id="fixedExpenseError" class="error-message" aria-live="polite"></p>
+      </form>
+      <div id="fixedExpenseList" class="table-wrap"></div>
+    </section>
+  </div>
+
+  <div id="genericExpenseModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-modal-close></div>
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="genericExpenseTitle">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">Section</p>
+          <h2 id="genericExpenseTitle">General expenses</h2>
+        </div>
+        <button class="icon-button" type="button" data-modal-close aria-label="Close">×</button>
+      </div>
+      <strong id="genericExpenseTotal" class="section-total">€0.00</strong>
+      <form id="genericExpenseForm" class="form-grid transaction-form">
+        <label>Name <input name="name" type="text" placeholder="E.g. Dinner"></label>
+        <label>Amount <input name="amount" type="number" min="0" step="0.01" placeholder="E.g. 28"></label>
+        <label>Category
+          <select name="category">
+            <option value="restaurant">Restaurant</option>
+            <option value="groceries">Groceries</option>
+            <option value="shopping">Shopping</option>
+            <option value="technology">Technology</option>
+            <option value="leisure">Leisure</option>
+            <option value="transport">Transport</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label>Date <input name="date" type="date"></label>
+        <button class="button" type="submit">Add expense</button>
+        <p id="genericExpenseError" class="error-message" aria-live="polite"></p>
+      </form>
+      <div id="genericExpenseList" class="table-wrap"></div>
+    </section>
+  </div>
+
+  <div id="investmentModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-modal-close></div>
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="investmentTitle">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">Section</p>
+          <h2 id="investmentTitle">Investments</h2>
+        </div>
+        <button class="icon-button" type="button" data-modal-close aria-label="Close">×</button>
+      </div>
+      <div class="mini-stats">
+        <span>Total invested <strong id="investmentTotal">€0.00</strong></span>
+        <span>Current value <strong id="investmentValueTotal">€0.00</strong></span>
+        <span>Gain/Loss <strong id="investmentGain">€0.00</strong></span>
+        <span>Return <strong id="investmentReturn">0.00%</strong></span>
+      </div>
+      <form id="investmentForm" class="form-grid transaction-form">
+        <label>Name <input name="name" type="text" placeholder="E.g. Global ETF"></label>
+        <label>Invested amount <input name="amount" type="number" min="0" step="0.01" placeholder="E.g. 200"></label>
+        <label>Date <input name="date" type="date"></label>
+        <label>Current value <input name="currentValue" type="number" min="0" step="0.01" placeholder="E.g. 210"></label>
+        <button class="button" type="submit">Add investment</button>
+        <p id="investmentError" class="error-message" aria-live="polite"></p>
+      </form>
+      <div id="investmentList" class="table-wrap"></div>
+    </section>
+  </div>
+
+  <div id="savingModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-modal-close></div>
+    <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="savingTitle">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">Section</p>
+          <h2 id="savingTitle">Savings</h2>
+        </div>
+        <button class="icon-button" type="button" data-modal-close aria-label="Close">×</button>
+      </div>
+      <strong id="savingTotal" class="section-total">€0.00</strong>
+      <form id="savingForm" class="form-grid transaction-form">
+        <label>Goal <input name="name" type="text" placeholder="E.g. Vacation"></label>
+        <label>Amount <input name="amount" type="number" min="0" step="0.01" placeholder="E.g. 100"></label>
+        <label>Date <input name="date" type="date"></label>
+        <label>Optional note <input name="note" type="text" placeholder="E.g. First deposit"></label>
+        <button class="button" type="submit">Add deposit</button>
+        <p id="savingError" class="error-message" aria-live="polite"></p>
+      </form>
+      <div id="savingList" class="table-wrap"></div>
+    </section>
+  </div>
+
+  <div id="monthlyOverviewModal" class="modal" aria-hidden="true">
+    <div class="modal-backdrop" data-modal-close></div>
+    <section class="modal-panel modal-panel-large" role="dialog" aria-modal="true" aria-labelledby="monthlyOverviewTitle">
+      <div class="modal-header">
+        <div>
+          <p class="section-kicker">History</p>
+          <h2 id="monthlyOverviewTitle">Monthly overview</h2>
+        </div>
+        <button class="icon-button" type="button" data-modal-close aria-label="Close">×</button>
+      </div>
+
+      <div class="month-actions">
+        <div>
+          <span>Current month</span>
+          <strong id="currentMonthLabel">-</strong>
+        </div>
+        <button id="saveMonthBtn" class="button" type="button">Save month</button>
+      </div>
+      <p id="monthSaveMessage" class="status-message" aria-live="polite"></p>
+
+      <div class="mini-stats month-current-stats">
+        <span>Available balance <strong id="monthCurrentAvailable">€0.00</strong></span>
+        <span>Total wealth <strong id="monthCurrentAssets">€0.00</strong></span>
+        <span>Total income <strong id="monthCurrentIncome">€0.00</strong></span>
+        <span>Outflows and savings <strong id="monthCurrentOutflow">€0.00</strong></span>
+      </div>
+
+      <div class="chart-panel">
+        <div class="chart-header">
+          <div>
+            <p class="section-kicker">Chart</p>
+            <h3>Total wealth trend</h3>
+          </div>
+        </div>
+        <canvas id="wealthChart" height="280" aria-label="Total wealth trend chart" role="img"></canvas>
+      </div>
+
+      <div id="monthlyOverviewList" class="table-wrap month-table"></div>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
